@@ -1,0 +1,6 @@
+{
+  "entry.tsx": { "file": "assets/entry.js", "isEntry": true, "imports": ["shared.js"] },
+  "shared.js": { "file": "assets/shared.js" },
+  "lazy.js": { "file": "assets/lazy.js" },
+  "app.css": { "file": "assets/app.css", "isEntry": false }
+}

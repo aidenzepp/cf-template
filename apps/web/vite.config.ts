@@ -10,6 +10,8 @@ const harnessRoutes = process.env.WEB_HARNESS_ROUTES === "1";
 const HARNESS_TREE = "node_modules/.cache/web-harness/route-tree.gen.ts";
 
 export default defineConfig({
+  // `tools/bundle/check.ts` reads the client manifest to size the initial JavaScript.
+  build: { manifest: true },
   environments: {
     ssr: {
       // The bundle runs on workerd: it carries its dependencies, takes the `workerd` export
