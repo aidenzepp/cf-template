@@ -9,7 +9,7 @@ import { fork } from "../runtime.ts";
  *
  * @returns The page body.
  */
-const SignIn = () => {
+export const SignIn = () => {
   const { authMethods } = useRouteContext({ from: "/sign-in" });
   const { redirect: requested } = useSearch({ from: "/sign-in" });
   const target = requested ?? DEFAULT_REDIRECT;

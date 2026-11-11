@@ -6,7 +6,7 @@ import type { AnyRouter } from "@tanstack/react-router";
  *
  * @returns The page body.
  */
-const Home = () => <main>web</main>;
+export const Home = () => <main>web</main>;
 
 export const Route = createFileRoute("/")({
   // Only `signedOut` redirects; `unknown` renders the shell. `location.href` is root-relative.

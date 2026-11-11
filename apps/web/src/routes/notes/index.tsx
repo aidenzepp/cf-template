@@ -14,7 +14,7 @@ import { NotesUnavailablePage } from "./-notes-unavailable.tsx";
  *
  * @returns The page body.
  */
-const NotesBody = () => {
+export const NotesBody = () => {
   const list = useAtomValue(notesListAtom);
 
   return noteFailureOf(list) === "unavailable" ? (
@@ -33,7 +33,7 @@ const NotesBody = () => {
  *
  * @returns The page body.
  */
-const Notes = () => {
+export const Notes = () => {
   const state = useLoaderData({ from: "/notes/" });
 
   return (

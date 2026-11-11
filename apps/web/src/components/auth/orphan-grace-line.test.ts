@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect, Layer } from "effect";
 import { OrphanGraceSeconds, makeOrphanGraceLayer } from "../../web-layer.ts";
-import { orphanGraceLine } from "./sign-up-form.tsx";
+import { orphanGraceLine } from "./orphan-grace-line.ts";
 
 const readGrace = (text: string) =>
   OrphanGraceSeconds.pipe(

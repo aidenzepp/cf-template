@@ -16,7 +16,7 @@ import { OrphanGraceSeconds } from "../web-layer.ts";
  *
  * @returns The page body.
  */
-const SignUp = () => {
+export const SignUp = () => {
   const { authMethods } = useRouteContext({ from: "/sign-up" });
   const orphanGraceSeconds = useLoaderData({ from: "/sign-up" });
   const { redirect: requested } = useSearch({ from: "/sign-up" });

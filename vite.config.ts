@@ -326,7 +326,6 @@ export default defineConfig({
           // warnings, so they are off until a follow-up fixes the code; then delete these lines.
           "react-doctor/jsx-no-jsx-as-prop": "off",
           "react-doctor/jsx-no-new-function-as-prop": "off",
-          "react-doctor/only-export-components": "off",
         },
       },
       {
@@ -466,7 +465,12 @@ export default defineConfig({
       "workspace/no-mutable-module-state": "error",
     },
     // The shadcn preset finds the components and the theme through these two entries.
-    settings: { shadcn: { ui: ["@workspace/ui/components", "apps/web/src/styles/app.css"] } },
+    // `only-export-components` reads its options from the `react-doctor` settings: a TanStack file route
+    // module must export `Route` next to its components.
+    settings: {
+      "react-doctor": { onlyExportComponents: { allowExportNames: ["Route"] } },
+      shadcn: { ui: ["@workspace/ui/components", "apps/web/src/styles/app.css"] },
+    },
   },
   // Tests run on Vitest with @effect/vitest. The lint-rule tests in tools/lint import bun:test
   // and run under `bun test`; `bun run test` runs both.

@@ -162,14 +162,14 @@ const useRun = (askFresh: (retry: () => void) => void) => {
  * @param props.outcome - The card's outcome.
  * @returns The line, or nothing.
  */
-const OutcomeLine = ({ outcome }: { readonly outcome: Outcome }) =>
+export const OutcomeLine = ({ outcome }: { readonly outcome: Outcome }) =>
   outcome.failed ? (
     <FieldError>{outcome.text}</FieldError>
   ) : (
     <FieldDescription>{outcome.text}</FieldDescription>
   );
 
-const ProfileCard = ({
+export const ProfileCard = ({
   askFresh,
   image,
   name,
@@ -215,7 +215,7 @@ const ProfileCard = ({
   );
 };
 
-const PasswordCard = ({ askFresh }: { readonly askFresh: (retry: () => void) => void }) => {
+export const PasswordCard = ({ askFresh }: { readonly askFresh: (retry: () => void) => void }) => {
   const { outcome, pending, run } = useRun(askFresh);
 
   const onSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
@@ -272,7 +272,7 @@ const PasswordCard = ({ askFresh }: { readonly askFresh: (retry: () => void) => 
   );
 };
 
-const PasskeysCard = ({
+export const PasskeysCard = ({
   askFresh,
   emailLive,
 }: {
@@ -350,7 +350,7 @@ const PasskeysCard = ({
   );
 };
 
-const AccountsCard = ({
+export const AccountsCard = ({
   askFresh,
   providers,
 }: {
@@ -411,7 +411,7 @@ const AccountsCard = ({
  *
  * @returns The page body.
  */
-const Settings = () => {
+export const Settings = () => {
   const { authMethods, session } = useRouteContext({ from: "/settings" });
   const { error } = useSearch({ from: "/settings" });
   const [retry, setRetry] = useState<(() => void) | undefined>(undefined);

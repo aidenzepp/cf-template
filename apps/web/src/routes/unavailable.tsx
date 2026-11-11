@@ -13,7 +13,7 @@ import {
  *
  * @returns The page body.
  */
-const Unavailable = () => (
+export const Unavailable = () => (
   <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
     <Empty>
       <EmptyHeader>

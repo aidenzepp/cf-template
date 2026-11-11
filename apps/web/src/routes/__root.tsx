@@ -18,7 +18,8 @@ import { useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { RouteError } from "../components/errors/error.tsx";
 import { NotFound } from "../components/errors/not-found.tsx";
-import { isAuthUnavailable, Retry } from "../components/retry.tsx";
+import { isAuthUnavailable } from "../components/auth-unavailable.ts";
+import { Retry } from "../components/retry.tsx";
 import { Nav } from "../components/shell/nav.tsx";
 import { UserMenu } from "../components/shell/user-menu.tsx";
 import { validateRedirectSearch } from "../lib/redirect-target.ts";
@@ -75,7 +76,7 @@ const useResolvedTheme = (): "light" | "dark" =>
  * @param props.children - The matched route's page.
  * @returns The `html` element of the page.
  */
-const RootDocument = ({ children }: { readonly children: ReactNode }) => (
+export const RootDocument = ({ children }: { readonly children: ReactNode }) => (
   <html lang="en" suppressHydrationWarning>
     <head>
       <HeadContent />
@@ -94,7 +95,7 @@ const RootDocument = ({ children }: { readonly children: ReactNode }) => (
  *
  * @returns The layout.
  */
-const RootLayout = () => {
+export const RootLayout = () => {
   const { session } = useRouteContext({ from: "__root__" });
   const resolvedTheme = useResolvedTheme();
 

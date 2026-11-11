@@ -19,7 +19,7 @@ const signInSearch = { redirect: undefined };
  *
  * @returns The page body.
  */
-const OAuthError = () => {
+export const OAuthError = () => {
   const { error } = useSearch({ from: "/oauth-error" });
 
   return (

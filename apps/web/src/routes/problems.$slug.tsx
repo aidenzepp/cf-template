@@ -8,7 +8,7 @@ import { problemCopy } from "../lib/problem-copy.ts";
  *
  * @returns The page body.
  */
-const Problem = () => {
+export const Problem = () => {
   const { slug } = useParams({ from: "/problems/$slug" });
 
   return (

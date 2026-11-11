@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { EMAIL_AUTOCOMPLETE, passkeyAutofill } from "./sign-in-form.tsx";
+import { EMAIL_AUTOCOMPLETE, passkeyAutofill } from "./sign-in-autofill.ts";
 
 const run = (available: boolean | undefined, controller = new AbortController()) =>
   Effect.gen(function* started() {

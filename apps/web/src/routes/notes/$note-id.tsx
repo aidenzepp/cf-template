@@ -17,7 +17,7 @@ import { NotesUnavailablePage } from "./-notes-unavailable.tsx";
  *
  * @returns The page body.
  */
-const NoteMissing = () => (
+export const NoteMissing = () => (
   <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
     <h1 className="text-lg font-semibold">Note not found</h1>
     <p>No note has this id. It may have been deleted.</p>
@@ -30,7 +30,7 @@ const NoteMissing = () => (
  *
  * @returns The page body.
  */
-const NoteDetail = () => {
+export const NoteDetail = () => {
   const { "note-id": noteId } = useParams({ from: "/notes/$note-id" });
   const id = NoteId.make(noteId);
   const result = useAtomValue(noteAtom(id));
@@ -66,7 +66,7 @@ const NoteDetail = () => {
  *
  * @returns The page body.
  */
-const NotePage = () => {
+export const NotePage = () => {
   const state = useLoaderData({ from: "/notes/$note-id" });
 
   return (

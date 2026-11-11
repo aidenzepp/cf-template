@@ -1,6 +1,6 @@
 import { createSerializationAdapter } from "@tanstack/react-router";
 import { createStart } from "@tanstack/react-start";
-import { isAuthUnavailable } from "./components/retry.tsx";
+import { isAuthUnavailable } from "./components/auth-unavailable.ts";
 
 /**
  * The text a dehydrated error carries when it is not the declared sign-in outage.
