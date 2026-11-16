@@ -517,6 +517,21 @@ layer(WebProdLive, { timeout: 120_000 })("WebProd", (it) => {
     }).pipe(Effect.provide(NodeServices.layer)),
   );
 
+  it.effect("scratch head probe", () =>
+    Effect.gen(function* scratch() {
+      const web = yield* WebProd;
+      const headers = { accept: "text/html" };
+      const get = yield* web.request("/design.md", { headers });
+      const head = yield* web.request("/design.md", { headers, method: "HEAD" });
+      const missing = yield* web.request("/missing", { headers, method: "HEAD" });
+      const shape = (r: { status: number; headers: { get(n: string): string | null } }) => ({
+        status: r.status,
+        type: r.headers.get("content-type"),
+      });
+      expect({ get: shape(get), head: shape(head), missingHead: shape(missing) }).toBe("PROBE");
+    }),
+  );
+
   it.effect("answers /design.md as an unrouted path while DOCS_ENABLED is off", () =>
     Effect.gen(function* designOff() {
       const web = yield* WebProd;
