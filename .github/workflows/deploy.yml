@@ -266,6 +266,90 @@ jobs:
           echo "Alchemy bump probe (\`alchemy plan --stage prod\`): $outcome" >> "$GITHUB_STEP_SUMMARY"
           test "$outcome" = passed
 
+  # The advisory prod plan (#44): the table plan-prod.ts renders, in the job summary and in one
+  # sticky pull request comment. It is switched off: `vars.PROD_PLAN_ON_PR == 'true'` is false while
+  # the variable is unset, so the job skips on every event. It copies `preview`'s same-repository,
+  # label and open-pull-request clauses without the `closed` destroy; `edited` and `unlabeled` do not
+  # plan again. It is not in `merge-gate`'s `needs` and not a required check. The plan step never
+  # fails the job; the Cloudflare secrets sit in the job env as in `plan-prod` (prod.yml), and the
+  # token that writes to the pull request is on the comment step only.
+  infra-plan:
+    needs: checks
+    if: >-
+      !cancelled() &&
+      github.event_name == 'pull_request' &&
+      needs.checks.result == 'success' &&
+      github.event.action != 'edited' &&
+      github.event.action != 'unlabeled' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      vars.CLOUDFLARE_DEPLOYS == 'true' &&
+      vars.PROD_PLAN_ON_PR == 'true' &&
+      !contains(github.event.pull_request.labels.*.name, 'alchemy-upgrade') &&
+      github.event.pull_request.state == 'open' &&
+      (contains(github.event.pull_request.labels.*.name, 'merge-ready') ||
+        (vars.PREVIEW_ON == 'every-push' && github.event.pull_request.user.type != 'Bot'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: infra-plan-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      CI: "true"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_WORKERS_SUBDOMAIN: ${{ vars.CLOUDFLARE_WORKERS_SUBDOMAIN }}
+      CUSTOM_DOMAIN: ${{ vars.CUSTOM_DOMAIN }}
+      STACK_NAME: ${{ vars.STACK_NAME }}
+      ISSUE_NOTIFICATION_EMAIL: ${{ secrets.ISSUE_NOTIFICATION_EMAIL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
+      # From the root: plan-prod imports infra/alchemy.run.ts. A plan with changes exits 0; only a
+      # plan that could not be computed exits non-zero, and continue-on-error keeps that from
+      # failing the job.
+      - id: plan
+        name: Plan prod
+        continue-on-error: true
+        env:
+          PLAN_SUMMARY_FILE: ${{ runner.temp }}/infra-plan.md
+        run: bun infra/scripts/plan-prod.ts
+      - name: Report a failed plan
+        if: steps.plan.outcome == 'failure'
+        run: |
+          echo 'infra-plan: the prod plan did not run, so there is no plan to show. The Plan prod step log has the error. This job is advisory.' >> "$GITHUB_STEP_SUMMARY"
+      # One comment per pull request, found by the marker and the Actions bot as author. It posts
+      # only when a row is not noop, and it updates an existing comment whatever the plan says, so
+      # a stale plan never stays on the pull request. The body comes from the summary file and the
+      # pull request number through env, never through the script text.
+      - name: Comment the plan
+        if: steps.plan.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN_SUMMARY_FILE: ${{ runner.temp }}/infra-plan.md
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/issues"
+          gh api --paginate "$api/$PR_NUMBER/comments?per_page=100" > "$RUNNER_TEMP/comment-pages.json"
+          jq -s 'add // []' "$RUNNER_TEMP/comment-pages.json" > "$RUNNER_TEMP/comments.json"
+          id="$(bun infra/scripts/find-plan-comment.ts "$RUNNER_TEMP/comments.json")"
+          if [ -z "$id" ] && ! grep -Eq '^\| .+ \| (blocking|notice|info) \|$' "$PLAN_SUMMARY_FILE"; then
+            echo 'Every row is noop and there is no plan comment: nothing to post.'
+            exit 0
+          fi
+          { bun infra/scripts/find-plan-comment.ts --marker; echo; cat "$PLAN_SUMMARY_FILE"; } > "$RUNNER_TEMP/infra-plan-comment.md"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "$api/comments/$id" -F body=@"$RUNNER_TEMP/infra-plan-comment.md" > /dev/null
+          else
+            gh api --method POST "$api/$PR_NUMBER/comments" -F body=@"$RUNNER_TEMP/infra-plan-comment.md" > /dev/null
+          fi
+
   # The one required context (#43 item 5, DC17). Passing results: `success` for checks, browser,
   # design-record, pr-title and pr-body; cloud `success` while CLOUDFLARE_DEPLOYS is `true`,
   # otherwise not required. It runs on the same events as checks, so it skips on `closed`.

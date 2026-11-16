@@ -69,6 +69,12 @@ A projection, such as `NoteIndex` in `apps/api/src/notes/note-index.projection.t
 
 A Better Auth bump reaches `prod` before its previews sign in with a provider: `oAuthProxy`'s encrypted packages do not cross versions when its key derivation changes, so `prod` and every participating preview move in one cutover.
 
+## Advisory prod plan
+
+`infra-plan` in `deploy.yml` plans `prod` on a pull request with `infra/scripts/plan-prod.ts` and writes the plan table to the job summary. When a row is not `noop`, it also posts one pull request comment, found by a hidden marker and the Actions bot as author, and updates that comment on later pushes. It is advisory and it is not a required check: a plan that fails to run writes one line to the summary and the job still passes, and `merge-gate` and the ruleset do not list it.
+
+It is off. Its `if` needs the repository variable `PROD_PLAN_ON_PR` to be `true`, and the variable is unset, so the job is skipped on every pull request. Setting it is the account holder's action: from then on, with `CLOUDFLARE_DEPLOYS` also `true`, every same-repository pull request that has passed `checks` and is `merge-ready` (or, with `PREVIEW_ON` set to `every-push`, from a person) plans `prod` with the repository's Cloudflare token, the one `plan-prod` uses. The footprint of that plan on the account is unmeasured. Unset the variable to turn it off again.
+
 ## State store
 
 Create the project state store once, from a laptop, before the first deploy: `bun run alchemy state bootstrap --profile admin --config infra/alchemy.run.ts`. It creates the `<stack>-state` Worker and its two Secrets Store entries in the `admin` profile's account, with `STACK_NAME` when set and the derived name otherwise. The command passes no stage, so Alchemy builds the state layer with its placeholder stage (`PLACEHOLDER_STAGE`, `alchemy/src/Alchemist/Operations.ts`); `infra/alchemy.run.ts` builds the project store for that stage without decoding it as an app stage. Every deploy stage still decodes strictly.
